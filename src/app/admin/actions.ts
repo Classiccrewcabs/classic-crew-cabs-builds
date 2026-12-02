@@ -52,6 +52,7 @@ function readBuildFields(formData: FormData) {
       | string
       | null,
     sale_type: String(formData.get("sale_type") ?? "turn_key") as SaleType,
+    is_hidden: formData.get("is_hidden") === "on",
   };
 }
 
@@ -228,6 +229,27 @@ export async function deleteBuild(formData: FormData) {
   revalidatePath("/for-sale/turn-key");
   revalidatePath("/for-sale/project");
   revalidatePath("/past-builds");
+  revalidatePath("/admin");
+}
+
+export async function setBuildHidden(formData: FormData) {
+  const supabase = await createClient();
+  const buildId = String(formData.get("build_id"));
+  const hidden = formData.get("hidden") === "true";
+
+  const { data: build, error } = await supabase
+    .from("builds")
+    .update({ is_hidden: hidden })
+    .eq("id", buildId)
+    .select("slug")
+    .single();
+  if (error) throw error;
+
+  revalidatePath("/for-sale");
+  revalidatePath("/for-sale/turn-key");
+  revalidatePath("/for-sale/project");
+  revalidatePath("/past-builds");
+  revalidatePath(`/builds/${build.slug}`);
   revalidatePath("/admin");
 }
 

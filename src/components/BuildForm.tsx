@@ -149,6 +149,16 @@ export function BuildForm({
           </select>
         </div>
 
+        <label className="flex items-center gap-2 self-end py-2 text-sm text-navy">
+          <input
+            type="checkbox"
+            name="is_hidden"
+            defaultChecked={build?.is_hidden ?? false}
+            className="accent-red h-4 w-4"
+          />
+          Hide from public site
+        </label>
+
         {category === "for_sale" && (
           <div>
             <label className="block text-xs uppercase tracking-wide text-navy/60 mb-1">

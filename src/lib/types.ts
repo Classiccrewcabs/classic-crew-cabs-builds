@@ -21,6 +21,7 @@ export type Build = {
   description: string | null;
   price: string | null;
   sale_type: SaleType;
+  is_hidden: boolean;
   sort_order: number;
   cover_image_id: string | null;
   created_at: string;

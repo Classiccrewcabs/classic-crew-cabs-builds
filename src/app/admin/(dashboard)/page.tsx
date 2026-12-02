@@ -3,7 +3,7 @@ import Image from "next/image";
 import { getBuilds, buildImageUrl } from "@/lib/builds";
 import { getCoverImage, getDisplayTitle } from "@/lib/build-helpers";
 import { DeleteBuildForm } from "@/components/DeleteBuildForm";
-import { moveBuild } from "@/app/admin/actions";
+import { moveBuild, setBuildHidden } from "@/app/admin/actions";
 import type { BuildWithImages } from "@/lib/types";
 
 export const revalidate = 0;
@@ -30,7 +30,12 @@ function BuildSection({
           {builds.map((build, i) => {
             const cover = getCoverImage(build);
             return (
-              <div key={build.id} className="flex items-center gap-4 py-4">
+              <div
+                key={build.id}
+                className={`flex items-center gap-4 py-4 ${
+                  build.is_hidden ? "opacity-60" : ""
+                }`}
+              >
                 <div className="flex flex-col">
                   <form action={moveBuild}>
                     <input type="hidden" name="build_id" value={build.id} />
@@ -72,6 +77,11 @@ function BuildSection({
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-navy truncate">
                     {getDisplayTitle(build)}
+                    {build.is_hidden && (
+                      <span className="ml-2 align-middle bg-navy/10 text-navy/70 text-[0.65rem] font-bold uppercase tracking-wide px-2 py-0.5">
+                        Hidden
+                      </span>
+                    )}
                   </p>
                   <p className="text-xs uppercase tracking-wide text-navy/50">
                     {build.category === "for_sale" &&
@@ -90,6 +100,20 @@ function BuildSection({
                 >
                   View
                 </Link>
+                <form action={setBuildHidden}>
+                  <input type="hidden" name="build_id" value={build.id} />
+                  <input
+                    type="hidden"
+                    name="hidden"
+                    value={build.is_hidden ? "false" : "true"}
+                  />
+                  <button
+                    type="submit"
+                    className="text-xs font-semibold uppercase tracking-wide text-navy/60 hover:text-navy"
+                  >
+                    {build.is_hidden ? "Show" : "Hide"}
+                  </button>
+                </form>
                 <Link
                   href={`/admin/builds/${build.id}/edit`}
                   className="text-xs font-semibold uppercase tracking-wide text-navy hover:text-red"
@@ -111,8 +135,8 @@ function BuildSection({
 
 export default async function AdminDashboard() {
   const [forSale, pastBuilds] = await Promise.all([
-    getBuilds("for_sale"),
-    getBuilds("past_build"),
+    getBuilds("for_sale", { includeHidden: true }),
+    getBuilds("past_build", { includeHidden: true }),
   ]);
 
   return (
@@ -131,6 +155,8 @@ export default async function AdminDashboard() {
 
       <p className="text-xs text-navy/50 mb-6">
         Use the arrows to change the order builds appear in on each page.
+        &ldquo;Hide&rdquo; takes a build off the public site without deleting
+        it.
       </p>
 
       <BuildSection title="For Sale" builds={forSale} />

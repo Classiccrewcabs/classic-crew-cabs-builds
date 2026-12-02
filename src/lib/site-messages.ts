@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 
-export type SiteMessageKey = "no_trucks_for_sale" | "no_project_trucks";
+export type SiteMessageKey = "no_trucks_for_sale";
 
 export type SiteMessage = {
   heading: string;
@@ -24,20 +24,9 @@ export const SITE_MESSAGE_DEFS: {
     key: "no_trucks_for_sale",
     label: "No Trucks For Sale",
     where:
-      "Shown on the For Sale page when no trucks are for sale, and on the Turn-Key page when it's empty.",
+      "Shown on the For Sale page when no trucks are for sale (hidden trucks don't count).",
     defaults: {
       heading: "We don't have any completed trucks for sale at the moment.",
-      body: DEFAULT_BODY,
-      button_label: "Start Your Build",
-      button_url: CONTACT_URL,
-    },
-  },
-  {
-    key: "no_project_trucks",
-    label: "No Project Trucks",
-    where: "Shown on the Projects page when there are no project trucks.",
-    defaults: {
-      heading: "We don't have any project trucks for sale at the moment.",
       body: DEFAULT_BODY,
       button_label: "Start Your Build",
       button_url: CONTACT_URL,

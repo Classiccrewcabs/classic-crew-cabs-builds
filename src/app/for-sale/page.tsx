@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getBuilds } from "@/lib/builds";
-import { SplashChoice } from "@/components/SplashChoice";
+import { BuildGrid } from "@/components/BuildGrid";
 import { NoTrucksForSale } from "@/components/NoTrucksForSale";
 
 export const revalidate = 0;
@@ -8,10 +8,10 @@ export const revalidate = 0;
 export const metadata: Metadata = {
   title: "Trucks For Sale",
   description:
-    "Current inventory of restored crew cab trucks for sale from Classic Crew Cabs.",
+    "Turn-key restored crew cab trucks for sale from Classic Crew Cabs.",
 };
 
-export default async function ForSaleSplashPage() {
+export default async function ForSalePage() {
   // Hidden trucks are already excluded here.
   const forSale = await getBuilds("for_sale");
 
@@ -19,21 +19,5 @@ export default async function ForSaleSplashPage() {
     return <NoTrucksForSale />;
   }
 
-  return (
-    <SplashChoice
-      eyebrow="Trucks For Sale"
-      options={[
-        {
-          href: "/for-sale/turn-key",
-          label: "Turn-Key",
-          sublabel: "Ready to Drive",
-        },
-        {
-          href: "/for-sale/project",
-          label: "Projects",
-          sublabel: "Total Project Trucks",
-        },
-      ]}
-    />
-  );
+  return <BuildGrid builds={forSale} emptyMessage="" />;
 }

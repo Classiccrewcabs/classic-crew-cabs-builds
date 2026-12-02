@@ -158,22 +158,6 @@ export function BuildForm({
           />
           Hide from public site
         </label>
-
-        {category === "for_sale" && (
-          <div>
-            <label className="block text-xs uppercase tracking-wide text-navy/60 mb-1">
-              For Sale Section
-            </label>
-            <select
-              name="sale_type"
-              defaultValue={build?.sale_type ?? "turn_key"}
-              className="w-full max-w-xs border border-navy/20 px-3 py-2 text-navy focus:outline-none focus:border-navy bg-white"
-            >
-              <option value="turn_key">Turn-Key</option>
-              <option value="project">Project Trucks</option>
-            </select>
-          </div>
-        )}
       </div>
 
       <div>

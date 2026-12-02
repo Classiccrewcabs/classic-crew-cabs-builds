@@ -17,7 +17,7 @@ export default async function ProjectTrucksPage() {
 
   if (projects.length === 0) {
     return (
-      <NoTrucksForSale message="We don't have any project trucks for sale at the moment." />
+      <NoTrucksForSale messageKey="no_project_trucks" />
     );
   }
 

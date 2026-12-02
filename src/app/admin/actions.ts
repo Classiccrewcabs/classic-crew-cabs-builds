@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { makeBuildSlug } from "@/lib/slug";
+import { SITE_MESSAGE_DEFS } from "@/lib/site-messages";
 import type { BuildCategory, PhotoCategory, SaleType } from "@/lib/types";
 
 const PHOTO_CATEGORIES: PhotoCategory[] = ["exterior", "interior", "detail"];
@@ -294,6 +295,37 @@ export async function moveBuild(formData: FormData) {
   revalidatePath("/for-sale/project");
   revalidatePath("/past-builds");
   revalidatePath("/admin");
+}
+
+export async function saveSiteMessage(formData: FormData) {
+  const supabase = await createClient();
+  const key = String(formData.get("key"));
+  if (!SITE_MESSAGE_DEFS.some((d) => d.key === key)) {
+    throw new Error(`Unknown message: ${key}`);
+  }
+
+  const buttonUrl = String(formData.get("button_url") ?? "").trim();
+  if (buttonUrl && !/^(https?:\/\/|mailto:|tel:|\/)/i.test(buttonUrl)) {
+    throw new Error(
+      "Button link must start with https://, mailto:, tel:, or /"
+    );
+  }
+
+  const { error } = await supabase.from("site_messages").upsert({
+    key,
+    heading: String(formData.get("heading") ?? "").trim(),
+    body: String(formData.get("body") ?? "").trim(),
+    button_label: String(formData.get("button_label") ?? "").trim(),
+    button_url: buttonUrl,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) throw error;
+
+  revalidatePath("/for-sale");
+  revalidatePath("/for-sale/turn-key");
+  revalidatePath("/for-sale/project");
+  revalidatePath("/admin/messages");
+  redirect("/admin/messages?saved=" + key);
 }
 
 export async function signOut() {

@@ -15,14 +15,22 @@ export default function AdminLayout({
         >
           Admin Dashboard
         </Link>
-        <form action={signOut}>
-          <button
-            type="submit"
+        <div className="flex items-center gap-6">
+          <Link
+            href="/admin/messages"
             className="text-xs font-semibold uppercase tracking-wide text-navy/60 hover:text-navy"
           >
-            Log Out
-          </button>
-        </form>
+            Messages
+          </Link>
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="text-xs font-semibold uppercase tracking-wide text-navy/60 hover:text-navy"
+            >
+              Log Out
+            </button>
+          </form>
+        </div>
       </div>
       <div className="px-6 py-10 sm:px-10 lg:px-16">{children}</div>
     </div>
